@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuizForge</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5fb;color:#202238;font-family:Arial,sans-serif}
+header{background:#fff;padding:18px 7%;border-bottom:1px solid #eee}
+.logo{font-size:24px;font-weight:bold;color:#6757e8}
+main{max-width:850px;margin:35px auto;padding:16px}
+h1{font-size:30px}
+p{color:#777}
+.card{background:white;padding:22px;border-radius:16px;margin:18px 0;box-shadow:0 3px 15px #00000008}
+textarea{width:100%;height:220px;padding:14px;border:1px solid #ddd;border-radius:10px;font:15px Arial}
+button,select{padding:12px;border-radius:9px;border:1px solid #ddd;font-size:15px}
+button{cursor:pointer}
+.primary{background:#6757e8;color:white;border:0;width:100%;margin-top:12px}
+.answer{display:block;width:100%;text-align:left;margin:9px 0;background:#f5f4ff}
+.answer:hover{border-color:#6757e8}
+.correct{background:#dff7e8!important}
+.wrong{background:#ffe3e3!important}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="logo">QuizForge</div></header>
+<main>
+<h1>Ubah catatan jadi latihan.</h1>
+<p>Buat kuis dari materi pelajaranmu.</p>
+
+<div class="card" id="setup">
+<h3>Masukkan materi</h3>
+<textarea id="notes" placeholder="Masukkan materi. Pisahkan setiap fakta dengan baris baru."></textarea>
+<br><br>
+<label>Jumlah soal</label>
+<select id="count">
+<option>5</option><option selected>10</option><option>15</option><option>20</option>
+</select>
+<button class="primary" onclick="generate()">Buat latihan</button>
+</div>
+
+<div class="card hidden" id="quiz">
+<p id="progress"></p>
+<h3 id="question"></h3>
+<div id="answers"></div>
+<p id="feedback"></p>
+<button class="primary" id="next" onclick="next()" disabled>Lanjut</button>
+</div>
+
+<div class="card hidden" id="result">
+<h2>Latihan selesai!</h2>
+<h1 id="score"></h1>
+<div id="review"></div>
+<button class="primary" onclick="location.reload()">Buat latihan baru</button>
+</div>
+</main>
+
+<script>
+let questions=[],position=0,score=0,wrong=[],locked=false;
+
+function generate(){
+ const lines=document.getElementById("notes").value
+ .split(/\n+/).map(x=>x.trim()).filter(x=>x.length>15);
+
+ if(lines.length<3){
+ alert("Masukkan minimal 3 poin materi, masing-masing di baris baru.");
+ return;
+ }
+
+ questions=lines.map((fact,i)=>{
+  let choices=lines.filter((_,j)=>j!==i);
+  choices.sort(()=>Math.random()-.5);
+  let options=[fact,...choices.slice(0,3)];
+  options.sort(()=>Math.random()-.5);
+  return {fact,options};
+ });
+
+ questions.sort(()=>Math.random()-.5);
+ questions=questions.slice(0,Number(document.getElementById("count").value));
+ position=0;score=0;wrong=[];
+ document.getElementById("setup").classList.add("hidden");
+ document.getElementById("quiz").classList.remove("hidden");
+ showQuestion();
+}
+
+function showQuestion(){
+ locked=false;
+ let q=questions[position];
+ document.getElementById("progress").textContent=
+ "Soal "+(position+1)+" dari "+questions.length;
+ document.getElementById("question").textContent=
+ "Pernyataan mana yang sesuai dengan materi?";
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").disabled=true;
+ document.getElementById("next").textContent=
+ position===questions.length-1?"Lihat hasil":"Lanjut";
+
+ let area=document.getElementById("answers");
+ area.innerHTML="";
+ q.options.forEach(option=>{
+  let b=document.createElement("button");
+  b.className="answer";
+  b.textContent=option;
+  b.onclick=()=>choose(option,b);
+  area.appendChild(b);
+ });
+}
+
+function choose(option,button){
+ if(locked)return;
+ locked=true;
+ let q=questions[position];
+ let correct=option===q.fact;
+ if(correct)score++;
+ else wrong.push(q.fact);
+
+ document.querySelectorAll(".answer").forEach(b=>{
+  b.disabled=true;
+  if(b.textContent===q.fact)b.classList.add("correct");
+ });
+ if(!correct)button.classList.add("wrong");
+
+ document.getElementById("feedback").textContent=
+ correct?"Benar!":"Jawaban yang sesuai: "+q.fact;
+ document.getElementById("next").disabled=false;
+}
+
+function next(){
+ if(!locked)return;
+ position++;
+ if(position<questions.length)showQuestion();
+ else finish();
+}
+
+function finish(){
+ document.getElementById("quiz").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("score").textContent=
+ score+" / "+questions.length;
+
+ document.getElementById("review").innerHTML=
+ "<h3>Materi yang perlu diulang</h3>"+
+ (wrong.length?wrong.map(x=>"<p>"+escapeHTML(x)+"</p>").join(""):"Semua jawaban benar!");
+}
+
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+</script>
+</body>
+</html>
