@@ -251,97 +251,181 @@ footer{
 </footer>
 
 <script>
-const promptBox=document.getElementById("prompt");
-const toolSelect=document.getElementById("tool");
-const output=document.getElementById("output");
 
-function example(text){
- promptBox.value=text;
- promptBox.focus();
-}
+const promptBox = document.getElementById("prompt");
+const toolSelect = document.getElementById("tool");
+const output = document.getElementById("output");
+const submitButton = document.getElementById("submit");
 
-function chooseTool(tool,element){
- toolSelect.value=tool;
- document.querySelectorAll(".feature").forEach(x=>x.classList.remove("active"));
- element.classList.add("active");
- promptBox.focus();
- window.scrollTo({top:0,behavior:"smooth"});
-}
-
-function detectTool(text){
- const t=text.toLowerCase();
- if(/soal|kuis|quiz|ujian|latihan/.test(t))return "quiz";
- if(/rangkum|ringkas|catatan|summary|notes/.test(t))return "notes";
- if(/flashcard|kartu hafalan|hafalkan/.test(t))return "flashcards";
- return "tutor";
-}
-
-function submitPrompt(){
- const text=promptBox.value.trim();
- if(!text){
-  alert("Tulis dulu apa yang ingin kamu pelajari.");
+function example(text) {
+  promptBox.value = text;
   promptBox.focus();
-  return;
- }
-
- const selected=toolSelect.value==="auto"?detectTool(text):toolSelect.value;
- const names={
-  tutor:"AI Tutor",
-  quiz:"AI Quiz Generator",
-  notes:"AI Notes",
-  flashcards:"Flashcards"
- };
-
- output.classList.remove("hidden");
- output.replaceChildren();
-
- const title=document.createElement("h3");
- title.textContent="✦ "+names[selected];
-
- const message=document.createElement("p");
- message.textContent="Permintaan kamu sudah disiapkan.";
-
- const request=document.createElement("p");
- request.textContent="Prompt: "+text;
-
- const notice=document.createElement("small");
- notice.textContent=
- "Frontend LucianoStudy.ai siap. Backend AI belum terhubung. Hasil AI belum dapat dibuat sampai integrasi API selesai.";
-
- const action=document.createElement("p");
- action.textContent="Fitur yang dipilih: "+names[selected];
-
- output.append(title,message,request,action,notice);
- output.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
-function toggleTheme(){
- const root=document.documentElement;
- const current=root.dataset.theme||"dark";
+function chooseTool(tool, element) {
+  toolSelect.value = tool;
 
- if(current==="dark"){
-  root.dataset.theme="light";
-  root.style.setProperty("--bg","#f4f3fb");
-  root.style.setProperty("--panel","#ffffff");
-  root.style.setProperty("--panel2","#eeebfa");
-  root.style.setProperty("--text","#242039");
-  root.style.setProperty("--muted","#69647f");
-  root.style.setProperty("--border","#dedbed");
-  document.querySelectorAll("textarea").forEach(x=>{
-   x.style.background="#fff";
-   x.style.color="#242039";
+  document.querySelectorAll(".feature")
+    .forEach(x => x.classList.remove("active"));
+
+  element.classList.add("active");
+  promptBox.focus();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function detectTool(text) {
+  const t = text.toLowerCase();
+
+  if (/soal|kuis|quiz|ujian|latihan/.test(t))
+    return "quiz";
+
+  if (/rangkum|ringkas|catatan|summary|notes/.test(t))
+    return "notes";
+
+  if (/flashcard|kartu hafalan|hafalkan/.test(t))
+    return "flashcards";
+
+  return "tutor";
+}
+
+async function submitPrompt() {
+  const text = promptBox.value.trim();
+
+  if (!text) {
+    alert("Tulis dulu apa yang ingin kamu pelajari.");
+    promptBox.focus();
+    return;
+  }
+
+  const selected = toolSelect.value === "auto"
+    ? detectTool(text)
+    : toolSelect.value;
+
+  const names = {
+    tutor: "AI Tutor",
+    quiz: "AI Quiz Generator",
+    notes: "AI Notes",
+    flashcards: "Flashcards"
+  };
+
+  output.classList.remove("hidden");
+  output.replaceChildren();
+
+  const title = document.createElement("h3");
+  title.textContent = "✦ " + names[selected];
+
+  const message = document.createElement("p");
+  message.textContent = "Sedang menghubungkan ke Gemini AI...";
+
+  output.append(title, message);
+  output.scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
   });
- }else{
-  root.dataset.theme="dark";
-  ["--bg","--panel","--panel2","--text","--muted","--border"].forEach((key,i)=>{
-   const values=["#0b0b16","#141424","#1c1b30","#f5f3ff","#a09db8","#292740"];
-   root.style.setProperty(key,values[i]);
-  });
-  document.querySelectorAll("textarea").forEach(x=>{
-   x.style.background="#0d0d19";
-   x.style.color="#fff";
-  });
- }
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Generating...";
+
+  try {
+    const response = await fetch(
+      "/.netlify/functions/generate",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          prompt: text,
+          mode: selected,
+          count: 10
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "Gagal menghubungkan ke AI."
+      );
+    }
+
+    if (!data.result) {
+      throw new Error("Respons AI kosong.");
+    }
+
+    message.textContent = "Hasil berhasil dibuat!";
+
+    const result = document.createElement("div");
+    result.style.whiteSpace = "pre-wrap";
+    result.style.overflowWrap = "anywhere";
+    result.textContent = data.result;
+
+    output.appendChild(result);
+
+  } catch (error) {
+    message.textContent = "Terjadi kesalahan.";
+
+    const detail = document.createElement("p");
+    detail.textContent = error.message;
+
+    output.appendChild(detail);
+
+    console.error("LucianoStudy error:", error);
+
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "Generate ✦";
+  }
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const current = root.dataset.theme || "dark";
+
+  if (current === "dark") {
+    root.dataset.theme = "light";
+
+    root.style.setProperty("--bg", "#f4f3fb");
+    root.style.setProperty("--panel", "#ffffff");
+    root.style.setProperty("--panel2", "#eeebfa");
+    root.style.setProperty("--text", "#242039");
+    root.style.setProperty("--muted", "#69647f");
+    root.style.setProperty("--border", "#dedbed");
+
+    document.querySelectorAll("textarea").forEach(x => {
+      x.style.background = "#fff";
+      x.style.color = "#242039";
+    });
+
+  } else {
+    root.dataset.theme = "dark";
+
+    const values = [
+      "#0b0b16",
+      "#141424",
+      "#1c1b30",
+      "#f5f3ff",
+      "#a09db8",
+      "#292740"
+    ];
+
+    [
+      "--bg",
+      "--panel",
+      "--panel2",
+      "--text",
+      "--muted",
+      "--border"
+    ].forEach((key, i) => {
+      root.style.setProperty(key, values[i]);
+    });
+
+    document.querySelectorAll("textarea").forEach(x => {
+      x.style.background = "#0d0d19";
+      x.style.color = "#fff";
+    });
+  }
 }
 </script>
 </body>
