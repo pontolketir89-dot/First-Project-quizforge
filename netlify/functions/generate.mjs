@@ -66,12 +66,12 @@ export default async (req) => {
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("Gemini API error:", data.error?.status);
-      return Response.json(
-        { error: "Gemini gagal memproses permintaan." },
-        { status: response.status }
-      );
-    }
+      console.error("Gemini API error:", response.status, data.error);
+  return Response.json(
+    { error: data.error?.message || `Gemini API error (${response.status})` },
+    { status: response.status }
+  );
+}
 
     const result = data.candidates?.[0]?.content?.parts
       ?.map(part => part.text || "")
