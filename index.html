@@ -4,261 +4,344 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111827">
-<title>QuizForge | Smart Learning</title>
+<meta name="theme-color" content="#0b0b16">
+<title>LucianoStudy.ai — AI Learning Platform</title>
 <style>
+:root{
+ --bg:#0b0b16;--panel:#141424;--panel2:#1c1b30;
+ --purple:#9575ff;--cyan:#51d9ed;--text:#f5f3ff;
+ --muted:#a09db8;--border:#292740;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#f4f5fb;color:#202238;font-family:Arial,sans-serif}
-header{background:#fff;padding:18px 6%;border-bottom:1px solid #eee}
-.logo{font-size:24px;font-weight:800;color:#6757e8}
-main{max-width:850px;margin:30px auto;padding:16px}
-h1{font-size:30px;margin-bottom:8px}
-p{color:#777;line-height:1.5}
-.card{background:white;padding:24px;border-radius:17px;margin:18px 0;box-shadow:0 4px 20px #00000009}
-textarea{width:100%;height:190px;padding:14px;border:1px solid #ddd;border-radius:10px;font:15px Arial;resize:vertical}
-label{display:block;margin:15px 0 7px;font-weight:bold}
-select,button{padding:13px;border-radius:9px;border:1px solid #ddd;font-size:15px}
-select{width:100%;background:white}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Inter,Arial,sans-serif;
+ min-height:100vh;
+}
+button,textarea{font:inherit}
 button{cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.primary{background:#6757e8;color:white;border:0;width:100%;margin-top:16px;font-weight:bold}
-.primary:hover{background:#5545d2}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.progress{height:8px;background:#eee;border-radius:10px;overflow:hidden;margin:12px 0}
-.bar{height:100%;background:#6757e8;width:0%;transition:.3s}
-.answer{display:block;width:100%;text-align:left;margin:10px 0;background:#f7f6ff;border:1px solid #e8e5ff}
-.answer:hover:not(:disabled){border-color:#6757e8;background:#efedff}
-.correct{background:#dcfce7!important;border-color:#22a06b!important}
-.wrong{background:#fee2e2!important;border-color:#ef4444!important}
+header{
+ height:72px;padding:0 6%;display:flex;align-items:center;
+ justify-content:space-between;border-bottom:1px solid var(--border);
+ background:#10101de8;position:sticky;top:0;z-index:10;
+ backdrop-filter:blur(15px);
+}
+.logo{font-size:22px;font-weight:800;letter-spacing:-1px}
+.logo span{color:var(--purple)}
+.header-right{display:flex;gap:10px;align-items:center}
+.header-btn{
+ background:var(--panel2);border:1px solid var(--border);
+ color:white;padding:10px 14px;border-radius:10px;
+}
+.container{max-width:1050px;margin:auto;padding:45px 20px}
+.hero{text-align:center;margin:25px auto 35px;max-width:750px}
+.tag{
+ display:inline-block;color:#c1adff;background:#261d42;
+ padding:8px 14px;border-radius:30px;font-size:12px;
+ border:1px solid #47336e;
+}
+h1{font-size:clamp(32px,6vw,52px);margin:20px 0 12px;letter-spacing:-2px}
+.gradient{
+ background:linear-gradient(100deg,#aa91ff,#54d9ef);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.subtitle{color:var(--muted);line-height:1.7;font-size:15px}
+.workspace{
+ background:linear-gradient(145deg,#171529,#11111f);
+ border:1px solid var(--border);border-radius:20px;
+ padding:22px;box-shadow:0 15px 50px #0004;
+}
+.workspace-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.workspace-top strong{font-size:15px}
+.status{font-size:11px;color:#74dfb1}
+textarea{
+ width:100%;min-height:115px;resize:vertical;
+ border:1px solid #34304e;border-radius:13px;
+ background:#0d0d19;color:white;padding:17px;
+ outline:none;line-height:1.6;
+}
+textarea:focus{border-color:var(--purple)}
+textarea::placeholder{color:#77748f}
+.workspace-bottom{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;
+}
+.select-tool{
+ background:#24213a;color:white;border:1px solid #3a3456;
+ padding:11px;border-radius:9px;
+}
+.primary{
+ background:linear-gradient(100deg,#8e69f7,#6250d7);
+ border:0;color:white;font-weight:700;padding:12px 22px;
+ border-radius:10px;
+}
+.primary:hover{filter:brightness(1.15)}
+.primary:disabled{opacity:.5}
+.section-title{margin:48px 0 18px}
+.section-title h2{font-size:22px;margin-bottom:6px}
+.section-title p{color:var(--muted);font-size:13px}
+.features{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:15px;
+}
+.feature{
+ padding:20px;background:var(--panel);
+ border:1px solid var(--border);border-radius:15px;
+ transition:.2s;cursor:pointer;
+}
+.feature:hover{transform:translateY(-3px);border-color:var(--purple)}
+.feature.active{border-color:var(--purple);background:#211b37}
+.feature-icon{
+ width:43px;height:43px;border-radius:12px;
+ display:grid;place-items:center;font-size:21px;
+ background:#292044;margin-bottom:15px;
+}
+.feature h3{font-size:16px;margin:0 0 7px}
+.feature p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+.output{
+ margin-top:20px;padding:20px;background:#10101e;
+ border:1px solid var(--border);border-radius:13px;
+ line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.output h3{margin-top:0}
+.output small{color:var(--muted)}
 .hidden{display:none!important}
-.meta{display:flex;justify-content:space-between;gap:10px;color:#777;font-size:14px}
-.timer{font-weight:bold;color:#6757e8}
-.score{font-size:48px;color:#6757e8;font-weight:bold}
-.review-item{padding:12px;background:#f7f7fb;border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
-footer{text-align:center;color:#999;padding:20px;font-size:13px}
-@media(max-width:550px){main{margin:15px auto}.card{padding:18px}h1{font-size:25px}.grid{grid-template-columns:1fr}}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.example{
+ background:#211f35;border:1px solid var(--border);
+ color:#c8c3df;padding:8px 11px;border-radius:20px;font-size:12px;
+}
+.example:hover{border-color:var(--purple)}
+footer{
+ text-align:center;padding:35px 15px;color:#77748f;
+ font-size:12px;border-top:1px solid var(--border);margin-top:55px;
+}
+@media(min-width:700px){
+ .features{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:500px){
+ header{padding:0 16px}
+ .logo{font-size:19px}
+ .container{padding:25px 15px}
+ .workspace{padding:16px}
+ .workspace-bottom{align-items:stretch}
+ .select-tool{width:100%}
+ .primary{width:100%}
+ .feature{padding:15px}
+}
 </style>
 </head>
 <body>
-<header><div class="logo">⚡ QuizForge</div></header>
-<main>
-<section id="setup">
-<h1>Ubah catatan jadi latihan.</h1>
-<p>Belajar lebih efektif dengan latihan interaktif.</p>
 
-<div class="card">
-<h3>📚 Buat latihan baru</h3>
-<label for="notes">Materi pelajaran</label>
-<textarea id="notes" placeholder="Masukkan setiap fakta atau poin materi pada baris baru..."></textarea>
+<header>
+ <div class="logo">Luciano<span>Study.ai</span></div>
+ <div class="header-right">
+  <button class="header-btn" onclick="toggleTheme()">◐ Theme</button>
+ </div>
+</header>
 
-<div class="grid">
-<div>
-<label for="count">Jumlah soal</label>
-<select id="count">
-<option value="5">5 soal</option>
-<option value="10" selected>10 soal</option>
-<option value="15">15 soal</option>
-<option value="20">20 soal</option>
-</select>
-</div>
-<div>
-<label for="difficulty">Kesulitan</label>
-<select id="difficulty">
-<option value="easy">Easy</option>
-<option value="medium" selected>Medium</option>
-<option value="hard">Hard</option>
-</select>
-</div>
-</div>
-<button class="primary" onclick="generate()">🚀 Mulai latihan</button>
-<p style="font-size:12px">Tips: Masukkan minimal 4 fakta berbeda agar pilihan jawaban lebih bervariasi.</p>
-</div>
-</section>
+<main class="container">
 
-<section id="quiz" class="card hidden">
-<div class="meta">
-<span id="progressText">Soal 1</span>
-<span class="timer" id="timer">20 detik</span>
-</div>
-<div class="progress"><div class="bar" id="bar"></div></div>
-<p id="difficultyText"></p>
-<h3 id="question">Pernyataan mana yang sesuai?</h3>
-<div id="answers"></div>
-<p id="feedback"></p>
-<button class="primary" id="next" onclick="next()" disabled>Lanjut →</button>
-</section>
+ <section class="hero">
+  <div class="tag">✦ YOUR AI-POWERED LEARNING PLATFORM</div>
+  <h1>Learn smarter.<br><span class="gradient">Achieve more.</span></h1>
+  <p class="subtitle">
+   Your personal AI learning companion.
+   Ask questions, create quizzes, and master any subject.
+  </p>
+ </section>
 
-<section id="result" class="card hidden">
-<h2>🎉 Latihan selesai!</h2>
-<div class="score" id="score">0/0</div>
-<h3 id="percentage"></h3>
-<p id="resultMessage"></p>
-<div class="grid">
-<div class="review-item">✅ Benar: <b id="rightCount">0</b></div>
-<div class="review-item">❌ Salah: <b id="wrongCount">0</b></div>
-</div>
-<h3>📖 Review jawaban</h3>
-<div id="review"></div>
-<button class="primary" onclick="restart()">Buat latihan baru</button>
-</section>
+ <section class="workspace">
+  <div class="workspace-top">
+   <strong>✦ What do you want to learn today?</strong>
+   <span class="status">● Study Space</span>
+  </div>
+
+  <textarea id="prompt"
+   placeholder="Contoh: Buatkan 10 soal Biologi kelas 10 tentang sel dengan pembahasan..."></textarea>
+
+  <div class="workspace-bottom">
+   <select id="tool" class="select-tool">
+    <option value="auto">✦ Auto detect</option>
+    <option value="tutor">AI Tutor</option>
+    <option value="quiz">Quiz Generator</option>
+    <option value="notes">AI Notes</option>
+    <option value="flashcards">Flashcards</option>
+   </select>
+   <button class="primary" id="submit" onclick="submitPrompt()">
+    Generate ✦
+   </button>
+  </div>
+
+  <div class="examples">
+   <button class="example" onclick="example('Jelaskan hukum Newton kelas 10 dengan contoh sederhana')">Explain a topic</button>
+   <button class="example" onclick="example('Buatkan 10 soal Biologi kelas 10 tentang sel')">Create a quiz</button>
+   <button class="example" onclick="example('Buat rangkuman materi fotosintesis')">Make notes</button>
+  </div>
+
+  <div id="output" class="output hidden" aria-live="polite"></div>
+ </section>
+
+ <section>
+  <div class="section-title">
+   <h2>Explore your learning tools</h2>
+   <p>Everything you need to study effectively.</p>
+  </div>
+
+  <div class="features">
+   <div class="feature" onclick="chooseTool('tutor',this)">
+    <div class="feature-icon">🧠</div>
+    <h3>AI Tutor</h3>
+    <p>Understand difficult topics with simple explanations.</p>
+   </div>
+
+   <div class="feature" onclick="chooseTool('quiz',this)">
+    <div class="feature-icon">📝</div>
+    <h3>Quiz Generator</h3>
+    <p>Generate practice questions for any subject.</p>
+   </div>
+
+   <div class="feature" onclick="chooseTool('notes',this)">
+    <div class="feature-icon">📚</div>
+    <h3>AI Notes</h3>
+    <p>Turn learning materials into structured summaries.</p>
+   </div>
+
+   <div class="feature" onclick="chooseTool('flashcards',this)">
+    <div class="feature-icon">🗂️</div>
+    <h3>Flashcards</h3>
+    <p>Remember important concepts through active recall.</p>
+   </div>
+  </div>
+ </section>
+
+ <section>
+  <div class="section-title">
+   <h2>Built for better learning</h2>
+   <p>A smarter and more practical way to study.</p>
+  </div>
+  <div class="features">
+   <div class="feature">
+    <div class="feature-icon">🎯</div>
+    <h3>Personalized</h3>
+    <p>Learning assistance based on your needs.</p>
+   </div>
+   <div class="feature">
+    <div class="feature-icon">⚡</div>
+    <h3>Efficient</h3>
+    <p>Spend less time organizing and more time learning.</p>
+   </div>
+   <div class="feature">
+    <div class="feature-icon">🌙</div>
+    <h3>Comfortable</h3>
+    <p>A focused learning environment.</p>
+   </div>
+   <div class="feature">
+    <div class="feature-icon">📈</div>
+    <h3>Progress</h3>
+    <p>Build better learning habits over time.</p>
+   </div>
+  </div>
+ </section>
+
 </main>
-<footer>QuizForge © 2026 · Learn smarter, not harder.</footer>
+
+<footer>
+ <strong>LucianoStudy.ai</strong><br><br>
+ Learn smarter, not harder. © 2026
+</footer>
 
 <script>
-let questions=[],position=0,score=0,results=[];
-let locked=false,timeLeft=20,timerId=null;
+const promptBox=document.getElementById("prompt");
+const toolSelect=document.getElementById("tool");
+const output=document.getElementById("output");
 
-const $=id=>document.getElementById(id);
-
-function shuffle(arr){
- let a=[...arr];
- for(let i=a.length-1;i>0;i--){
-  let j=Math.floor(Math.random()*(i+1));
-  [a[i],a[j]]=[a[j],a[i]];
- }
- return a;
+function example(text){
+ promptBox.value=text;
+ promptBox.focus();
 }
 
-function generate(){
- const lines=[...new Set($("notes").value
- .split(/\n+/).map(x=>x.trim()).filter(x=>x.length>10))];
+function chooseTool(tool,element){
+ toolSelect.value=tool;
+ document.querySelectorAll(".feature").forEach(x=>x.classList.remove("active"));
+ element.classList.add("active");
+ promptBox.focus();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
 
- if(lines.length<4){
-  alert("Masukkan minimal 4 fakta berbeda, masing-masing pada baris baru.");
+function detectTool(text){
+ const t=text.toLowerCase();
+ if(/soal|kuis|quiz|ujian|latihan/.test(t))return "quiz";
+ if(/rangkum|ringkas|catatan|summary|notes/.test(t))return "notes";
+ if(/flashcard|kartu hafalan|hafalkan/.test(t))return "flashcards";
+ return "tutor";
+}
+
+function submitPrompt(){
+ const text=promptBox.value.trim();
+ if(!text){
+  alert("Tulis dulu apa yang ingin kamu pelajari.");
+  promptBox.focus();
   return;
  }
 
- let count=Number($("count").value);
- let difficulty=$("difficulty").value;
+ const selected=toolSelect.value==="auto"?detectTool(text):toolSelect.value;
+ const names={
+  tutor:"AI Tutor",
+  quiz:"AI Quiz Generator",
+  notes:"AI Notes",
+  flashcards:"Flashcards"
+ };
 
- questions=shuffle(lines).slice(0,Math.min(count,lines.length)).map(fact=>{
-  let wrong=shuffle(lines.filter(x=>x!==fact)).slice(0,3);
-  return {fact,options:shuffle([fact,...wrong])};
- });
+ output.classList.remove("hidden");
+ output.replaceChildren();
 
- position=0;
- score=0;
- results=[];
- $("setup").classList.add("hidden");
- $("result").classList.add("hidden");
- $("quiz").classList.remove("hidden");
- $("difficultyText").textContent="Difficulty: "+difficulty.toUpperCase();
- showQuestion();
+ const title=document.createElement("h3");
+ title.textContent="✦ "+names[selected];
+
+ const message=document.createElement("p");
+ message.textContent="Permintaan kamu sudah disiapkan.";
+
+ const request=document.createElement("p");
+ request.textContent="Prompt: "+text;
+
+ const notice=document.createElement("small");
+ notice.textContent=
+ "Frontend LucianoStudy.ai siap. Backend AI belum terhubung. Hasil AI belum dapat dibuat sampai integrasi API selesai.";
+
+ const action=document.createElement("p");
+ action.textContent="Fitur yang dipilih: "+names[selected];
+
+ output.append(title,message,request,action,notice);
+ output.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
-function showQuestion(){
- clearInterval(timerId);
- locked=false;
- timeLeft=$("difficulty").value==="easy"?25:
- $("difficulty").value==="medium"?20:15;
+function toggleTheme(){
+ const root=document.documentElement;
+ const current=root.dataset.theme||"dark";
 
- let q=questions[position];
- $("progressText").textContent=`Soal ${position+1} dari ${questions.length}`;
- $("bar").style.width=(position/questions.length*100)+"%";
- $("question").textContent="Pernyataan mana yang sesuai dengan materi?";
- $("feedback").textContent="";
- $("next").disabled=true;
- $("next").textContent=position===questions.length-1?"Lihat hasil →":"Lanjut →";
-
- let area=$("answers");
- area.replaceChildren();
-
- q.options.forEach(option=>{
-  let b=document.createElement("button");
-  b.className="answer";
-  b.textContent=option;
-  b.onclick=()=>choose(option,b);
-  area.appendChild(b);
- });
-
- updateTimer();
- timerId=setInterval(()=>{
-  timeLeft--;
-  updateTimer();
-  if(timeLeft<=0){
-   clearInterval(timerId);
-   choose(null,null);
-  }
- },1000);
-}
-
-function updateTimer(){
- $("timer").textContent=timeLeft+" detik";
-}
-
-function choose(option,button){
- if(locked)return;
- locked=true;
- clearInterval(timerId);
-
- let q=questions[position];
- let correct=option===q.fact;
- if(correct)score++;
-
- results.push({fact:q.fact,selected:option,correct});
-
- document.querySelectorAll(".answer").forEach(b=>{
-  b.disabled=true;
-  if(b.textContent===q.fact)b.classList.add("correct");
- });
-
- if(button&&!correct)button.classList.add("wrong");
-
- $("feedback").textContent=correct?"✅ Benar!":
- option===null?"⏰ Waktu habis! Jawaban: "+q.fact:
- "❌ Kurang tepat. Jawaban: "+q.fact;
-
- $("next").disabled=false;
-}
-
-function next(){
- if(!locked)return;
- position++;
- if(position<questions.length)showQuestion();
- else finish();
-}
-
-function finish(){
- clearInterval(timerId);
- $("quiz").classList.add("hidden");
- $("result").classList.remove("hidden");
-
- let total=questions.length;
- let percent=Math.round(score/total*100);
-
- $("score").textContent=score+"/"+total;
- $("percentage").textContent=percent+"%";
- $("rightCount").textContent=score;
- $("wrongCount").textContent=total-score;
- $("bar").style.width="100%";
-
- $("resultMessage").textContent=
- percent>=80?"Hebat! Penguasaan materi lo sangat baik.":
- percent>=60?"Bagus, tetapi masih ada materi yang perlu dipelajari.":
- "Pelajari kembali catatan dan coba latihan lagi.";
-
- let review=$("review");
- review.replaceChildren();
-
- results.forEach((r,i)=>{
-  let item=document.createElement("div");
-  item.className="review-item";
-  let title=document.createElement("b");
-  title.textContent=(i+1)+". "+(r.correct?"Benar":"Perlu dipelajari");
-  let detail=document.createElement("p");
-  detail.textContent="Materi: "+r.fact+
-   (r.selected===null?" | Tidak dijawab":" | Jawaban lo: "+r.selected);
-  item.append(title,detail);
-  review.appendChild(item);
- });
-}
-
-function restart(){
- clearInterval(timerId);
- $("result").classList.add("hidden");
- $("setup").classList.remove("hidden");
- $("notes").value="";
- window.scrollTo(0,0);
+ if(current==="dark"){
+  root.dataset.theme="light";
+  root.style.setProperty("--bg","#f4f3fb");
+  root.style.setProperty("--panel","#ffffff");
+  root.style.setProperty("--panel2","#eeebfa");
+  root.style.setProperty("--text","#242039");
+  root.style.setProperty("--muted","#69647f");
+  root.style.setProperty("--border","#dedbed");
+  document.querySelectorAll("textarea").forEach(x=>{
+   x.style.background="#fff";
+   x.style.color="#242039";
+  });
+ }else{
+  root.dataset.theme="dark";
+  ["--bg","--panel","--panel2","--text","--muted","--border"].forEach((key,i)=>{
+   const values=["#0b0b16","#141424","#1c1b30","#f5f3ff","#a09db8","#292740"];
+   root.style.setProperty(key,values[i]);
+  });
+  document.querySelectorAll("textarea").forEach(x=>{
+   x.style.background="#0d0d19";
+   x.style.color="#fff";
+  });
+ }
 }
 </script>
 </body>
